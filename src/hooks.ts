@@ -18,10 +18,10 @@ async function onStartup() {
   initLocale();
   ztoolkit.ProgressWindow.setIconURI(
     "default",
-    `chrome://${config.addonRef}/content/icons/favicon.png`
+    rootURI + "chrome/content/icons/favicon.png"
   );
 
-  BasicExampleFactory.registerPrefs();
+  await BasicExampleFactory.registerPrefs();
   KeyExampleFactory.registerRenameShortcuts();
   UIExampleFactory.registerRightClickMenuItemRename();
   AutoRenameFactory.registerAutoRenameObserver();

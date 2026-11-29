@@ -30,7 +30,7 @@ async function renameSpecificAttachment(parentItem: Zotero.Item, att: any) {
      currentFilename = pathParts[pathParts.length - 1];
   }
 
-  let currentTitle = att.getField("title");
+  const currentTitle = att.getField("title");
   
   if (currentFilename === newAttName && currentTitle === newAttName) {
     // Already named correctly
@@ -103,7 +103,7 @@ function getSelectedItems() {
 function getAttachmentFromItem(item: Zotero.Item): any {
   const oldTitle = item.getField("title").toString().slice(0, 10);
   const attachmentIDs = item.getAttachments();
-  let attachments = attachmentIDs.map((id: number) => Zotero.Items.get(id));
+  const attachments = attachmentIDs.map((id: number) => Zotero.Items.get(id));
 
   //   attachments = attachments.filter(att => att.attachmentLinkMode === Zotero.Attachments.LINK_MODE_LINKED_FILE);
   const pdfAttachments = attachments.filter((att: any) => {

@@ -23,18 +23,27 @@ function example(
 export class BasicExampleFactory {
   @example
   static registerPrefs() {
-    Zotero.PreferencePanes.register({
+    return Zotero.PreferencePanes.register({
       pluginID: config.addonID,
+      id: `${config.addonRef}-preferences`,
       src: rootURI + "chrome/content/preferences.xhtml",
-      label: getString("prefs-title"),
-      image: `chrome://${config.addonRef}/content/icons/favicon.png`,
+      label: getString(`${config.addonRef}-prefs-title`),
+      image: rootURI + "chrome/content/icons/favicon.png",
     });
   }
 }
 
 export class KeyExampleFactory {
+  private static shortcutCallback:
+    | ((event: KeyboardEvent, options: any) => void)
+    | null = null;
+
   @example
   static registerRenameShortcuts() {
+    if (this.shortcutCallback) {
+      ztoolkit.Keyboard.unregister(this.shortcutCallback);
+      this.shortcutCallback = null;
+    }
     if (!Zotero.Prefs.get("pdfrename.shortcut.enable")) {
       messageWindow(`Shortcut off`, "default");
       return;
@@ -45,19 +54,20 @@ export class KeyExampleFactory {
       Zotero.Prefs.get("pdfrename.shortcut.key")?.toString() ?? "D";
     const target = `${modSet},${keySet}`.toLowerCase();
     messageWindow(`Shortcut on: ${modSet}+${keySet}`, "success");
-    ztoolkit.Keyboard.register((_event: KeyboardEvent, options: any) => {
+    this.shortcutCallback = (_event: KeyboardEvent, options: any) => {
       if (options.type !== "keyup" || !options.keyboard) return;
       if (options.keyboard.equals(target)) {
         addon.hooks.renameSelectedItems();
       }
-    });
+    };
+    ztoolkit.Keyboard.register(this.shortcutCallback);
   }
 }
 
 export class UIExampleFactory {
   @example
   static registerRightClickMenuItemRename() {
-    const menuIcon = `chrome://${config.addonRef}/content/icons/favicon@0.5x.png`;
+    const menuIcon = rootURI + "chrome/content/icons/favicon@0.5x.png";
     const menuId = `${config.addonRef}-itemmenu-renamePDF`;
 
     const inject = (win: Window) => {
@@ -70,7 +80,7 @@ export class UIExampleFactory {
           tag: "menuitem",
           id: menuId,
           attributes: {
-            label: getString("menuitem-renamePDF"),
+            label: getString(`${config.addonRef}-menuitem-renamePDF`),
             class: "menuitem-iconic",
             image: menuIcon,
           },

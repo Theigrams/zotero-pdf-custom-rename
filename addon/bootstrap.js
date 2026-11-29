@@ -94,7 +94,7 @@ async function startup({ id, version, resourceURI, rootURI }, reason) {
   ctx._globalThis = ctx;
 
   Services.scriptloader.loadSubScript(
-    `${rootURI}/chrome/content/scripts/index.js`,
+    `${rootURI}chrome/content/scripts/index.js`,
     ctx
   );
 }
@@ -108,13 +108,16 @@ function shutdown({ id, version, resourceURI, rootURI }, reason) {
       Components.interfaces.nsISupports
     ).wrappedJSObject;
   }
-  Zotero.__addonInstance__.hooks.onShutdown();
+  Zotero.__addonInstance__?.hooks?.onShutdown();
 
   Cc["@mozilla.org/intl/stringbundle;1"]
     .getService(Components.interfaces.nsIStringBundleService)
     .flushBundles();
 
-  Cu.unload(`${rootURI}/chrome/content/scripts/index.js`);
+  // Cu.unload() was removed in Zotero 10; keep for older versions
+  if (typeof Cu !== "undefined" && typeof Cu.unload === "function") {
+    Cu.unload(`${rootURI}chrome/content/scripts/index.js`);
+  }
 
   if (chromeHandle) {
     chromeHandle.destruct();

@@ -1,4 +1,4 @@
-// @ts-ignore
+import { DialogHelper } from "zotero-plugin-toolkit";
 import { ZoteroToolkit } from "zotero-plugin-toolkit/ztoolkit";
 import hooks from "./hooks";
 
@@ -15,7 +15,7 @@ class Addon {
       columns: Array<any>;
       rows: Array<{ [dataKey: string]: string }>;
     };
-    dialog?: any;
+    dialog?: DialogHelper;
   };
   public hooks: typeof hooks;
   public api: object;
