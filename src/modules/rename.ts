@@ -43,8 +43,10 @@ async function renameSelectedItems() {
   }
 }
 
-function getSelectedItems() {
-  let items = Zotero.getActiveZoteroPane().getSelectedItems();
+function getSelectedItems(): Zotero.Item[] {
+  const activePane = Zotero.getActiveZoteroPane();
+  if (!activePane) return [];
+  const items = activePane.getSelectedItems();
   // get regular items
   let itemIds = items
     .filter((item) => item.isRegularItem())
@@ -56,14 +58,17 @@ function getSelectedItems() {
   // remove duplicate items
   itemIds = itemIds.concat(itemIdsFromAttachment);
   itemIds = Zotero.Utilities.arrayUnique(itemIds);
-  items = itemIds.map((id) => Zotero.Items.get(id));
-  return items;
+  return itemIds
+    .map((id) => Zotero.Items.get(id))
+    .filter((item): item is Zotero.Item => Boolean(item));
 }
 
-function getAttachmentFromItem(item: Zotero.Item) {
+function getAttachmentFromItem(item: Zotero.Item): Zotero.Item | -1 {
   const oldTitle = item.getField("title").toString().slice(0, 10);
   const attachmentIDs = item.getAttachments();
-  const attachments = attachmentIDs.map((id) => Zotero.Items.get(id));
+  const attachments = attachmentIDs
+    .map((id) => Zotero.Items.get(id))
+    .filter((att): att is Zotero.Item => Boolean(att));
 
   //   attachments = attachments.filter(att => att.attachmentLinkMode === Zotero.Attachments.LINK_MODE_LINKED_FILE);
   const pdfAttachments = attachments.filter((att) => {

@@ -25,9 +25,10 @@ export class BasicExampleFactory {
   static registerPrefs() {
     Zotero.PreferencePanes.register({
       pluginID: config.addonID,
+      id: `${config.addonRef}-preferences`,
       src: rootURI + "chrome/content/preferences.xhtml",
       label: getString("prefs-title"),
-      image: `chrome://${config.addonRef}/content/icons/favicon.png`,
+      image: rootURI + "chrome/content/icons/favicon.png",
     });
   }
 }
